@@ -1,0 +1,1399 @@
+﻿/*
+  NOIRSUN Agency â€” Hero Section
+  React + Vite + Tailwind CSS + GSAP
+  â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  Slide transitions are handled entirely by GSAP (clip-path).
+  CSS handles everything else.
+*/
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* â”€â”€ Base Reset â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+html {
+  font-size: 62.5%; /* 1rem = 10px */
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #000;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 1.6rem;
+  line-height: 1;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+::selection {
+  background: #fff;
+  color: #000;
+}
+
+/* â”€â”€ Z-index scale â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/*
+  slides       : 0â€“2   (managed by GSAP)
+  overlay      : 3
+  vignette     : 4
+  film-grain   : 5
+  heading      : 10
+  nav / bottom : 20
+  cursor       : 9999
+*/
+
+/* â”€â”€ Custom Cursor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.9);
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  will-change: transform;
+  transition: opacity 0.2s ease;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #fff;
+  pointer-events: none;
+  z-index: 10000;
+  mix-blend-mode: difference;
+  will-change: transform;
+  transition: opacity 0.2s ease;
+}
+
+/* â”€â”€ Hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.hero {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  min-height: 56rem;
+  overflow: hidden;
+  background: #000;
+  cursor: none;
+}
+
+/* â”€â”€ Slide Backgrounds â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/*
+  IMPORTANT: All slides start fully hidden via clip-path.
+  useLayoutEffect sets slide[0] to inset(0 0 0 0) immediately.
+  Subsequent transitions are animated by GSAP.
+*/
+
+.slide-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Start clipped â€” GSAP reveals slide 0 via useLayoutEffect */
+  clip-path: inset(0% 0% 100% 0%);
+  will-change: clip-path;
+}
+
+.slide-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* â”€â”€ Overlays â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.52) 0%,
+    rgba(0,0,0,0.14) 38%,
+    rgba(0,0,0,0.18) 62%,
+    rgba(0,0,0,0.6)  100%
+  );
+  pointer-events: none;
+}
+
+.vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(
+    ellipse 100% 90% at 50% 50%,
+    transparent 42%,
+    rgba(0,0,0,0.52) 100%
+  );
+  pointer-events: none;
+}
+
+.film-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0.038;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px;
+  animation: grain 0.12s steps(1) infinite;
+}
+
+@keyframes grain {
+  0%   { background-position:   0px   0px }
+  16%  { background-position: -38px -22px }
+  33%  { background-position:  28px  16px }
+  50%  { background-position: -15px  44px }
+  66%  { background-position:  36px -32px }
+  83%  { background-position: -44px  10px }
+  100% { background-position:   0px   0px }
+}
+
+/* â”€â”€ Navigation â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/*
+  Layout: LOGO. [absolute-centered marquee 25vw] + MENU
+  White rule spans full width BELOW the nav bar.
+*/
+
+/* Nav height token â€” used by both nav and heading-zone */
+:root { --nav-h: 6.4rem; }
+
+.site-nav {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 3.8rem;
+  height: var(--nav-h);
+  /* White rule at bottom of nav bar */
+  border-bottom: 1px solid rgba(255,255,255,0.35);
+}
+
+.nav-logo {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: 2.4rem;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+  line-height: 1;
+  z-index: 1;
+}
+
+/* â”€â”€ Marquee â€” 25vw, absolutely centered â”€â”€ */
+
+.marquee-wrapper {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 25vw;
+  overflow: hidden;
+  /* Thin borders matching Shed's marquee band */
+  border-left:  1px solid rgba(255,255,255,0.22);
+  border-right: 1px solid rgba(255,255,255,0.22);
+  padding: 0.6rem 1.2rem;
+  /* Vertically fill the nav */
+  top: 0; bottom: 0;
+  display: flex;
+  align-items: center;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+
+.marquee-track:hover { animation-play-state: paused }
+
+.marquee-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0) }
+  to   { transform: translateX(-50%) }
+}
+
+/* â”€â”€ Menu Button â€” vertical slide hover animation â”€â”€ */
+
+.nav-menu-btn {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 2.2rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0;
+  cursor: none;
+  overflow: hidden;
+  line-height: 1;
+  z-index: 1;
+}
+
+.nav-menu-btn:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.7);
+  outline-offset: 4px;
+}
+
+/* Wrapper â€” clips the two sliding layers */
+.menu-inner {
+  display: block;
+  position: relative;
+  height: 1em;
+  overflow: hidden;
+}
+
+/* Default visible layer */
+.menu-default {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  transform: translateY(0%);
+  opacity: 1;
+  transition: transform 0.3s ease-out, opacity 0.28s ease-out;
+  white-space: nowrap;
+}
+
+/* Hidden hover layer â€” parked below */
+.menu-hover {
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  transform: translateY(100%);
+  opacity: 0;
+  transition: transform 0.3s ease-out, opacity 0.28s ease-out;
+  white-space: nowrap;
+}
+
+/* â”€ + sign: rotates 45Â° on hover (same easing, same duration) â”€ */
+.menu-plus {
+  display: inline-block;
+  transform-origin: center;
+  /* rotate transition uses same timing as the slide */
+  transition: transform 0.3s ease-out;
+  line-height: 1;
+}
+
+.nav-menu-btn:hover .menu-plus {
+  transform: rotate(45deg);
+}
+
+/* On hover: default slides up & fades out */
+.nav-menu-btn:hover .menu-default {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+/* On hover: hover layer slides up into place */
+.nav-menu-btn:hover .menu-hover {
+  transform: translateY(0%);
+  opacity: 1;
+}
+
+/* Screen-reader text helper */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* â”€â”€ Hero Display Text â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.heading-zone {
+  position: absolute;
+  left: 0; right: 0;
+  /* Sits directly below the nav border â€” no gap */
+  top: var(--nav-h);
+  z-index: 10;
+  padding: 0;
+}
+
+.heading-wrap {
+  /* Full viewport width â€” text bleeds edge to edge */
+  width: 100vw;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.hero-display {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  /* ResizeObserver overwrites this â€” seed only */
+  font-size: 10vw;
+  line-height: 0.84;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #fff;
+  user-select: none;
+  /*
+    CRITICAL: width:max-content makes the element shrink-wrap its text.
+    Without this, display:block makes scrollWidth = parentWidth (always 100%),
+    so the ratio calculation yields 1.0 and font-size never changes from seed.
+    With max-content, scrollWidth = actual rendered text width â†’ correct ratio.
+  */
+  width: max-content;
+  will-change: font-size;
+}
+
+/* â”€â”€ Bottom Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.bottom-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 3.8rem 3.2rem;
+}
+
+/* â”€â”€ Next-slide oval preview â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.next-thumb {
+  position: relative;
+  width: 7.4rem;
+  height: 10rem;
+  border-radius: 99rem;       /* pill / oval */
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.22);
+  flex-shrink: 0;
+  background: #111;
+  cursor: none;
+  padding: 0;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.next-thumb:hover {
+  transform: scale(1.05);
+  border-color: rgba(255,255,255,0.55);
+}
+
+.next-thumb:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.7);
+  outline-offset: 3px;
+}
+
+.next-thumb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+.next-thumb-img.visible { opacity: 1 }
+
+.next-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 0.7rem 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Slide meta */
+.slide-info {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.6rem;
+}
+
+.slide-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-bottom: 0.2rem;
+}
+
+.slide-counter {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: #fff;
+  letter-spacing: 0.05em;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dot {
+  width: 0.5rem;
+  height: 0.2rem;
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.28);
+  border: none;
+  cursor: none;
+  padding: 0;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1), background 0.3s ease;
+}
+
+.dot.active {
+  width: 2.4rem;
+  background: #fff;
+}
+
+.dot:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.7);
+  outline-offset: 2px;
+}
+
+/* Center label */
+.slide-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.38);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  user-select: none;
+  padding-bottom: 0.5rem;
+  white-space: nowrap;
+}
+
+/* â”€â”€ SCROLL Button (white circle / black text â€” Shed style) â”€ */
+
+.scroll-btn {
+  width: 7.6rem;
+  height: 7.6rem;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  color: #000;
+  font-family: 'Inter', sans-serif;
+  cursor: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+  animation: breathe 3s ease-in-out infinite;
+}
+
+.scroll-btn:hover {
+  animation-play-state: paused;
+  transform: scale(1.06);
+}
+
+.scroll-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.scroll-btn-text {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  user-select: none;
+}
+
+.scroll-arrow {
+  display: block;
+  animation: arrowBounce 3s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,100% { transform: scale(1) }
+  50%      { transform: scale(1.04) }
+}
+
+@keyframes arrowBounce {
+  0%,100% { transform: translateY(0);   opacity: 0.55 }
+  50%      { transform: translateY(2px); opacity: 1    }
+}
+
+/* â”€â”€ Progress Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.progress-track {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: rgba(255,255,255,0.1);
+  z-index: 25;
+}
+
+.progress-fill {
+  height: 100%;
+  background: rgba(255,255,255,0.8);
+  transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* â”€â”€ Entry Animations â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.hero-entry {
+  animation: fadeUp 0.9s cubic-bezier(0.4,0,0.2,1) 0.1s both;
+}
+
+.nav-entry {
+  animation: fadeDown 0.8s cubic-bezier(0.4,0,0.2,1) 0s both;
+}
+
+.bottom-entry {
+  animation: fadeUp 0.8s cubic-bezier(0.4,0,0.2,1) 0.2s both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(2rem) }
+  to   { opacity: 1; transform: translateY(0) }
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-1.5rem) }
+  to   { opacity: 1; transform: translateY(0) }
+}
+
+/* â”€â”€ Responsive â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+@media (max-width: 768px) {
+  :root { --nav-h: 5.6rem; }
+  .site-nav    { padding: 0 2rem; }
+  .nav-logo    { font-size: 2rem; }
+  .nav-menu-btn { font-size: 1.5rem; }
+  .marquee-wrapper { width: 36vw; }
+  .bottom-bar  { padding: 0 2rem 2.4rem; }
+  .slide-label { display: none; }
+  .next-thumb  { width: 5.6rem; height: 7.6rem; }
+  .scroll-btn  { width: 6.4rem; height: 6.4rem; }
+}
+
+@media (max-width: 480px) {
+  .marquee-wrapper { display: none; }
+}
+
+/* â”€â”€ Reduced Motion â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .scroll-btn,
+  .scroll-arrow,
+  .film-grain,
+  .hero-entry,
+  .nav-entry,
+  .bottom-entry,
+  .dot,
+  .progress-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SECTION 2 â€” AboutReveal
+   Scroll-driven text fade + image parallax
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.about-reveal {
+  position: relative;
+  /* 300vh gives a generous scroll budget for all lines to breathe */
+  height: 300vh;
+  background: #fff;
+}
+
+/* Sticky viewport window â€” the white curtain */
+/* z-index: 5 makes the sticky a stacking context that sits ABOVE the card.
+   The card (no z-index = 0) is visually hidden under this curtain until it
+   lifts. As the sticky scrolls away, the card is revealed settling downward. */
+.about-reveal__sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+/* â”€â”€ Section meta tag (top-right) â”€â”€ */
+.about-reveal__meta {
+  position: absolute;
+  top: 3.2rem;
+  right: 3.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  z-index: 10;
+  background: #e03a28;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.about-reveal__tag {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: transparent;
+  padding: 1.8rem 2.8rem 1.8rem 3.2rem;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;                    /* GSAP animates in */
+}
+
+.about-reveal__counter {
+  font-family: 'Inter', sans-serif;
+  font-size: 2.6rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.04em;
+  opacity: 0;                    /* GSAP animates in */
+  line-height: 1;
+  padding: 1.4rem 2.8rem;
+  border-left: 1px solid rgba(255,255,255,0.35);
+}
+
+/* â”€â”€ Floating image cards â”€â”€ */
+/* z-index 2 â€” always BELOW both text layers so solid text reads cleanly */
+.about-reveal__img-wrap {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 3px;
+  will-change: transform;
+  z-index: 2;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.16);
+}
+
+.about-reveal__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* â”€â”€ Main headline text block â”€â”€ */
+.about-reveal__text {
+  position: relative;
+  /* z-index 6+ ensures text is always above the photos */
+  z-index: 3;
+  text-align: center;
+  padding: 0 2vw;
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+  Each line-wrap is a sized box (from the ghost layer).
+  The solid layer overlays it absolutely â€” same position, same size.
+  This gives us an independent clip-path fill without layout shift.
+*/
+.about-reveal__line-wrap {
+  position: relative;
+  line-height: 0.88;
+}
+
+/* Shared base for both layers */
+.about-reveal__line {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: clamp(4.8rem, 10.5vw, 13rem);
+  letter-spacing: -0.03em;
+  line-height: 0.88;
+  text-transform: uppercase;
+  color: #0c0c0c;
+}
+
+/* Ghost layer â€” sits in normal flow, owns the height, faint */
+.about-reveal__line--ghost {
+  opacity: 0.07;
+  position: relative;
+  z-index: 3;
+}
+
+/* Solid fill layer â€” absolutely overlaid, clip-path controlled by GSAP */
+.about-reveal__line--solid {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 1;
+  /* Start fully hidden (GSAP also sets this, but CSS prevents flash) */
+  clip-path: inset(0% 0% 100% 0%);
+  will-change: clip-path;
+  z-index: 7;
+}
+
+/* Bottom hairline rule */
+.about-reveal__rule {
+  position: absolute;
+  bottom: 0;
+  left: 3.8rem;
+  right: 3.8rem;
+  height: 1px;
+  background: rgba(0, 0, 0, 0.08);
+  z-index: 10;
+}
+
+/* â”€â”€ Responsive tweaks â”€â”€ */
+@media (max-width: 768px) {
+  .about-reveal__meta {
+    top: 2rem;
+    right: 2rem;
+    gap: 1.6rem;
+  }
+
+  .about-reveal__tag {
+    font-size: 1rem;
+    padding: 1.2rem 1.8rem 1.2rem 2rem;
+  }
+  .about-reveal__counter {
+    font-size: 1.8rem;
+    padding: 1rem 1.8rem;
+  }
+
+  .about-reveal__line {
+    font-size: clamp(3.2rem, 9vw, 6rem);
+  }
+
+  .about-reveal__img-wrap {
+    width: 28vw;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Hide floating images on very small screens â€” text is the hero */
+  .about-reveal__img-wrap {
+    display: none;
+  }
+
+  .about-reveal__line {
+    font-size: clamp(2.8rem, 10vw, 4.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Show all text fully revealed, no clips */
+  .about-reveal__line--solid {
+    clip-path: inset(0% 0% 0% 0%) !important;
+  }
+  .about-reveal__line--ghost {
+    opacity: 0 !important;    /* hide ghost, solid shows in full */
+  }
+  .about-reveal__img-wrap,
+  .about-reveal__tag,
+  .about-reveal__counter {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}
+
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+   SECTION 3 â€” CardReveal
+
+   The card starts at y:-45vh (above its rest position, inside About's area),
+   tucked under the sticky white curtain (z-index:5).
+   As About's curtain lifts UP, the card settles DOWN into place.
+   Two opposing motions = "peeling out from underneath" feel.
+   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+
+.card-reveal {
+  position: relative;
+  background: #fff;
+  min-height: 100vh;
+  padding-bottom: 8rem;
+  /* overflow:visible (default) â€” required so cardâ€™s negative-y initial state
+     renders above the sectionâ€™s own top boundary */
+}
+
+/* The card itself â€” GSAP applies rotate/scale/y from JS */
+.card-reveal__card {
+  /* Sticky: once GSAP drops card to y:0, CSS holds it at 30vh from viewport top
+     until the sectionâ€™s scroll budget is exhausted. */
+  position: sticky;
+  top: 20vh;
+  width: min(600px, 88vw);
+  margin: 0 auto;
+  background: #0c0c0c;
+  border-radius: 10px;
+  overflow: hidden;
+  will-change: transform;
+  /* z-index:6 > about-reveal__sticky z-index:5 â€” card appears above the About
+     curtain as it enters, reinforcing the â€œcoming out from beneathâ€ feel. */
+  z-index: 3;
+  box-shadow:
+    0 12px 48px rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.card-reveal__inner {
+  padding: 4rem 4.8rem 4.8rem;
+}
+
+/* Eyebrow label */
+.card-reveal__eyebrow {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 2.8rem;
+}
+
+/* Body paragraphs */
+.card-reveal__para {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(1.6rem, 2vw, 2.2rem);
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  margin-bottom: 2.4rem;
+}
+
+.card-reveal__para:last-child {
+  margin-bottom: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .card-reveal__inner {
+    padding: 3rem 3.2rem 3.6rem;
+  }
+
+  .card-reveal__para {
+    font-size: clamp(1.5rem, 4vw, 2rem);
+  }
+}
+
+/* Reduced motion: show card flat, no JS animation needed */
+@media (prefers-reduced-motion: reduce) {
+  .card-reveal__card {
+    transform: none !important;
+  }
+}
+
+
+/* ---------------------------------------------------
+   SECTION 4 — ReferralsSection
+   Now fully Tailwind — only reduced-motion override here.
+   --------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  [aria-label="Referrals"] [aria-hidden="true"] {
+    transform: none !important;
+  }
+  [aria-label="Referrals"] svg text {
+    stroke-dashoffset: 0 !important;
+    opacity: 1 !important;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   SECTION 04 — ServicesSection
+   ═══════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-label="Services"] .srv__divider  { transform: scaleX(1) !important; }
+  [aria-label="Services"] .srv__row-inner { transform: none !important; }
+  [aria-label="Services"] .srv__label,
+  [aria-label="Services"] .srv__heading,
+  [aria-label="Services"] .srv__badge   { opacity: 1 !important; transform: none !important; }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   SECTION 05 — WorkSection (horizontal scroll)
+   ═══════════════════════════════════════════════════ */
+
+/* Prevent body-level scroll-x bleed on the horizontal track */
+[aria-label="Selected Work"] .sticky {
+  isolation: isolate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-label="Selected Work"] .wrk__content,
+  [aria-label="Selected Work"] .wrk__visual { opacity: 1 !important; transform: none !important; }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   SECTION 06 — CtaSection
+   ═══════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-label="Start a Project"] .cta__line-inner { transform: none !important; }
+  [aria-label="Start a Project"] .cta__sub,
+  [aria-label="Start a Project"] .cta__email      { opacity: 1 !important; transform: none !important; }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   SECTION 07 — FooterSection
+   ═══════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  [aria-label="Footer"] .ftr__col,
+  [aria-label="Footer"] .ftr__logo { opacity: 1 !important; transform: none !important; }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   FLOATING PILL NAV
+   Fixed, hidden at top of page. GSAP reveals it after
+   user scrolls 60% of the hero out of view.
+   ═══════════════════════════════════════════════════ */
+
+.floating-nav {
+  position: fixed;
+  top: 1.4rem;
+  left: 2rem;
+  right: 2rem;
+  z-index: 40;
+  pointer-events: none;   /* GSAP sets to auto on show */
+  will-change: transform, opacity;
+}
+
+.floating-nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 999px;
+  padding: 0 2.8rem;
+  height: 5.6rem;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.floating-nav__logo {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: 1.8rem;
+  letter-spacing: -0.025em;
+  color: #fff;
+  text-decoration: none;
+  user-select: none;
+}
+
+.floating-nav__dot {
+  color: #E8341A;
+}
+
+/* Button */
+.floating-nav__btn {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 1.45rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 0;
+  cursor: none;
+  line-height: 1;
+}
+
+.floating-nav__plus {
+  display: inline-block;
+  font-size: 1.8rem;
+  font-weight: 300;
+  line-height: 1;
+  transition: transform 0.35s cubic-bezier(0.65, 0.01, 0.05, 0.99);
+}
+
+/* Sliding label swap — overflow-hidden clip */
+.floating-nav__label-wrap {
+  position: relative;
+  height: 1em;
+  overflow: hidden;
+  display: inline-block;
+}
+
+.floating-nav__label {
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.65, 0.01, 0.05, 0.99);
+}
+
+.floating-nav__label--alt {
+  position: absolute;
+  top: 0; left: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .floating-nav { left: 1rem; right: 1rem; }
+  .floating-nav__inner { padding: 0 2rem; height: 5rem; }
+  .floating-nav__logo  { font-size: 1.5rem; }
+  .floating-nav__btn   { font-size: 1.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-nav { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+}
+
+
+/* ═══════════════════════════════════════════════════
+   FULLSCREEN MENU (NSM — NOIRSUN MENU)
+   Premium full-screen split reveal. Three panels wipe
+   in from the right, then nav links clip-reveal upward.
+   A framed image preview lerp-follows the cursor on
+   link hover. Class names match FullscreenMenu.jsx 1:1.
+   ═══════════════════════════════════════════════════ */
+
+/* Root wrapper — covers full viewport, above everything but the cursor */
+.nsm__wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none; /* GSAP sets to block on open */
+}
+
+/* Click-to-close backdrop */
+.nsm__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  cursor: none;
+  opacity: 0;
+}
+
+/* ── Full-screen staggered panels ──────────────────── */
+.nsm__panels {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.nsm__panel {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transform: translateX(102%);
+}
+
+.nsm__panel--1 { background: #050505; }
+.nsm__panel--2 { background: #0a0a0a; }
+.nsm__panel--3 {
+  background: #0c0c0c;
+  /* subtle vignette + grain-ready surface */
+  box-shadow: inset 0 0 24rem rgba(0, 0, 0, 0.6);
+}
+
+/* faint brand glow anchored bottom-left of the final panel */
+.nsm__panel--3::after {
+  content: '';
+  position: absolute;
+  bottom: -20%;
+  left: -10%;
+  width: 60rem;
+  height: 60rem;
+  background: radial-gradient(circle, rgba(232, 52, 26, 0.10) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+/* ── Floating image preview ─────────────────────────── */
+.nsm__preview {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 3;
+  width: clamp(24rem, 26vw, 40rem);
+  aspect-ratio: 4 / 5;
+  border-radius: 0.4rem;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4rem 8rem rgba(0, 0, 0, 0.55);
+  will-change: transform, opacity;
+}
+
+.nsm__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.nsm__preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.35), transparent 60%);
+}
+
+/* ── Content layer ──────────────────────────────────── */
+.nsm__content {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  padding: 3.2rem 5vw 4rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top bar — brand + close */
+.nsm__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.nsm__brand {
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.nsm__brand-dot { color: #E8341A; }
+
+.nsm__close {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: none;
+  padding: 0.6rem 0;
+  transition: color 0.25s ease;
+}
+
+.nsm__close:hover { color: #fff; }
+.nsm__close:hover .nsm__close-x { transform: rotate(90deg); color: #E8341A; }
+
+.nsm__close-x {
+  font-size: 2.6rem;
+  font-weight: 300;
+  line-height: 1;
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.65, 0.01, 0.05, 0.99), color 0.25s ease;
+}
+
+/* ── Nav list ───────────────────────────────────────── */
+.nsm__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.nsm__item { position: relative; }
+
+/* Mask clips the link as it slides up on open */
+.nsm__item-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.2rem 0;
+}
+
+.nsm__link {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 1.6rem;
+  padding: 0.6rem 1.6rem 0.6rem 0;
+  text-decoration: none;
+  will-change: transform;
+  width: max-content;
+}
+
+.nsm__link-idx {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  color: rgba(255, 255, 255, 0.28);
+  transition: color 0.3s ease;
+  align-self: flex-start;
+  margin-top: 1rem;
+}
+
+.nsm__link-text {
+  position: relative;
+  z-index: 1;
+  font-family: 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: clamp(4rem, 8vw, 9rem);
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  line-height: 0.92;
+  color: #fff;
+  transition: color 0.35s ease, transform 0.5s cubic-bezier(0.65, 0.01, 0.05, 0.99);
+  user-select: none;
+}
+
+/* Hover sweep behind the text */
+.nsm__link-bg {
+  position: absolute;
+  left: 0; bottom: 0.4rem;
+  width: 100%;
+  height: 0.6rem;
+  background: #E8341A;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.5s cubic-bezier(0.65, 0.01, 0.05, 0.99);
+}
+
+.nsm__link:hover .nsm__link-text {
+  color: #E8341A;
+  transform: translateX(1.2rem);
+}
+.nsm__link:hover .nsm__link-idx { color: rgba(232, 52, 26, 0.7); }
+.nsm__link:hover .nsm__link-bg  { transform: scaleX(1); }
+
+/* ── Footer ─────────────────────────────────────────── */
+.nsm__footer {
+  display: flex;
+  gap: 6rem;
+  padding-top: 3.2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  flex-shrink: 0;
+}
+
+.nsm__footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.nsm__footer-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.nsm__footer-link,
+.nsm__footer-social a,
+.nsm__footer-text {
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+  font-size: 1.4rem;
+  color: rgba(255, 255, 255, 0.58);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  transition: color 0.2s ease;
+}
+
+.nsm__footer-link:hover,
+.nsm__footer-social a:hover { color: #fff; }
+
+.nsm__footer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 900px) {
+  .nsm__preview  { display: none; }
+  .nsm__footer   { gap: 3.5rem; flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+  .nsm__content  { padding: 2.4rem 6vw 3.2rem; }
+  .nsm__link     { gap: 1rem; }
+  .nsm__link-idx { display: none; }
+  .nsm__footer   { flex-direction: column; gap: 2.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nsm__panel,
+  .nsm__link-text { transform: none !important; }
+  .nsm__overlay   { opacity: 1 !important; }
+  .nsm__preview   { display: none !important; }
+}
