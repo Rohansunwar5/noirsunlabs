@@ -79,8 +79,7 @@ export default function CtaSection() {
         {["Let's Build", 'Something', 'Remarkable.'].map((line, i) => (
           <div key={line} className="overflow-hidden leading-[0.88]">
             <h2
-              className={`cta__line-inner font-['Inter'] font-black tracking-[-0.04em] uppercase leading-[0.88] ${i === 2 ? 'text-[#E8341A]' : 'text-white'}`}
-              style={{ fontSize: 'clamp(5.5rem,10.5vw,14rem)' }}
+              className={`cta__line-inner font-['Inter'] font-black tracking-[-0.04em] uppercase leading-[0.88] text-[clamp(5.5rem,10.5vw,14rem)] max-[600px]:text-[clamp(3.6rem,12vw,5.5rem)] ${i === 2 ? 'text-[#E8341A]' : 'text-white'}`}
             >
               {line}
             </h2>
@@ -99,8 +98,7 @@ export default function CtaSection() {
               <span className="text-[2rem] text-white group-hover:translate-x-[2px] transition-transform duration-300">→</span>
             </div>
             <span
-              className="font-['Inter'] font-black tracking-[-0.025em] uppercase text-white group-hover:text-[#E8341A] transition-colors duration-300"
-              style={{ fontSize: 'clamp(1.8rem,3.2vw,4.4rem)' }}
+              className="font-['Inter'] font-black tracking-[-0.025em] uppercase text-white group-hover:text-[#E8341A] transition-colors duration-300 break-all text-[clamp(1.8rem,3.2vw,4.4rem)] max-[600px]:text-[clamp(1.9rem,6.4vw,2.8rem)]"
             >
               rohansunwar5@gmail.com
             </span>

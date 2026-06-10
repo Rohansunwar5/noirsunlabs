@@ -41,6 +41,60 @@ export default function ReferralsSection() {
         const badge    = badgeRef.current
         if (!headEl || !stickyEl) return
 
+        // ── Handwriting reveal (shared by mobile + desktop) ───────────
+        // Draws the cursive "Referrals" stroke, fills it, fades stroke out.
+        // Fires once when `startTrigger` enters. `startTrigger` lets each
+        // layout pick the right scroll position to begin.
+        const runHandwriting = (sectionEl, startTrigger = 'top 55%') => {
+          const strokeEl = strokeRef.current
+          const fillEl   = fillRef.current
+          if (!strokeEl) return
+
+          const strokeLen = strokeEl.getComputedTextLength()
+          gsap.set(strokeEl, { strokeDasharray: strokeLen, strokeDashoffset: strokeLen })
+          if (fillEl)             gsap.set(fillEl, { opacity: 0 })
+          if (svgWrapRef.current) gsap.set(svgWrapRef.current, { opacity: 0 })
+
+          const autoTl = gsap.timeline({
+            paused: true,
+            onStart: () => { if (svgWrapRef.current) svgWrapRef.current.style.opacity = '1' },
+          })
+
+          if (strokeLen > 0) {
+            autoTl
+              .to(strokeEl, { strokeDashoffset: 0, duration: 1.8, ease: 'power1.inOut' })
+              .to(fillEl,   { opacity: 1, duration: 0.5, ease: 'power2.in' }, '-=0.4')
+              .to(strokeEl, { opacity: 0, duration: 0.3 }, '-=0.2')
+          }
+
+          ScrollTrigger.create({
+            trigger: sectionEl,
+            start: startTrigger,
+            once: true,
+            onEnter: () => autoTl.play(),
+          })
+        }
+
+        /*
+         * Mobile (≤768px): the headline is laid out statically (left-aligned,
+         * in normal flow via CSS) so it can never overflow the viewport — the
+         * desktop "slide from center → left" choreography only makes sense when
+         * the text fits centered. We still run the handwriting SVG reveal.
+         */
+        const isMobile = window.matchMedia('(max-width: 768px)').matches
+
+        if (isMobile) {
+          if (badge) {
+            gsap.set(badge, { y: -20, opacity: 0 })
+            gsap.to(badge, {
+              y: 0, opacity: 1, duration: 0.6, ease: 'power2.out',
+              scrollTrigger: { trigger: section, start: 'top 80%', once: true },
+            })
+          }
+          runHandwriting(section)
+          return
+        }
+
         // ── Measure & center ──────────────────────────────────────────
         const stickyW  = stickyEl.offsetWidth
         const paddingL = parseFloat(getComputedStyle(stickyEl).paddingLeft)
@@ -52,21 +106,7 @@ export default function ReferralsSection() {
         // Set initial centered position
         gsap.set(headEl, { left: centerLeft, top: '50%', yPercent: -50 })
 
-        // ── SVG initial state ─────────────────────────────────────────
-        const strokeEl = strokeRef.current
-        const fillEl   = fillRef.current
-        let strokeLen  = 0
-
-        if (strokeEl) {
-          strokeLen = strokeEl.getComputedTextLength()
-          gsap.set(strokeEl, {
-            strokeDasharray: strokeLen,
-            strokeDashoffset: strokeLen,
-          })
-        }
-        if (fillEl)             gsap.set(fillEl, { opacity: 0 })
-        if (svgWrapRef.current) gsap.set(svgWrapRef.current, { opacity: 0 })
-        if (badge)              gsap.set(badge, { y: -20, opacity: 0 })
+        if (badge) gsap.set(badge, { y: -20, opacity: 0 })
 
         // ── 1. SCRUBBED TIMELINE — badge + slide ──────────────────────
         const scrubTl = gsap.timeline({
@@ -97,36 +137,8 @@ export default function ReferralsSection() {
           duration: 0.25,
         }, 0.40)
 
-        // ── 2. AUTO TIMELINE — Referrals handwriting (plays once) ─────
-        const autoTl = gsap.timeline({
-          paused: true,
-          onStart: () => {
-            if (svgWrapRef.current) svgWrapRef.current.style.opacity = '1'
-          },
-        })
-
-        if (strokeEl && strokeLen > 0) {
-          autoTl
-            .to(strokeEl, {
-              strokeDashoffset: 0,
-              duration: 1.8,
-              ease: 'power1.inOut',
-            })
-            .to(fillEl, {
-              opacity: 1, duration: 0.5, ease: 'power2.in',
-            }, '-=0.4')
-            .to(strokeEl, {
-              opacity: 0, duration: 0.3,
-            }, '-=0.2')
-        }
-
-        // Fire when slide is ~done (105vh into the 150vh scroll range ≈ 70%)
-        ScrollTrigger.create({
-          trigger: section,
-          start: 'top+=105vh top',
-          once: true,
-          onEnter: () => autoTl.play(),
-        })
+        // ── 2. Handwriting — fires when slide is ~done (≈70% in) ───────
+        runHandwriting(section, 'top+=105vh top')
 
       }, section)
     }
@@ -154,12 +166,12 @@ export default function ReferralsSection() {
     >
       <div
         ref={stickyRef}
-        className="sticky top-0 h-screen px-[5vw] overflow-hidden"
+        className="sticky top-0 h-screen px-[5vw] overflow-hidden max-[768px]:flex max-[768px]:items-center"
       >
         {/* ── Badge ────────────────────────────────────────────── */}
         <div
           ref={badgeRef}
-          className="absolute top-[3.2rem] right-[5vw] flex items-center bg-[#E8341A] rounded-md overflow-hidden z-[5]"
+          className="absolute top-[3.2rem] right-[5vw] flex items-center bg-[#E8341A] rounded-md overflow-hidden z-[5] max-[768px]:top-[9rem]"
         >
           <span className="font-['Inter'] text-[1.4rem] font-bold tracking-[0.12em] uppercase text-white whitespace-nowrap py-[1.8rem] pr-[2.8rem] pl-[3.2rem] max-[900px]:hidden">
             The Second Thing You Should Know About Us
@@ -173,10 +185,14 @@ export default function ReferralsSection() {
           Most of our client work comes from trusted referrals.
         </h2>
 
-        {/* ── Headline — absolute + w-max = measurable content width ── */}
+        {/* ── Headline ──────────────────────────────────────────────
+            Desktop: absolute + w-max so JS can measure content width and
+            slide it from center → left on scroll.
+            Mobile (≤768px): static, in normal flow, left-aligned — so the
+            text wraps within the viewport instead of overflowing right. ── */}
         <div
           ref={headRef}
-          className="absolute w-max will-change-transform"
+          className="absolute w-max will-change-transform max-[768px]:static max-[768px]:w-full max-[768px]:!left-0 max-[768px]:!top-auto max-[768px]:!translate-y-0"
           aria-hidden="true"
         >
           {LINES.map((t) => (
@@ -198,7 +214,7 @@ export default function ReferralsSection() {
             {/* Handwriting SVG — shifted further right */}
             <svg
               ref={svgWrapRef}
-              className="absolute -right-[75%] -top-[40%] w-[clamp(460px,62vw,960px)] h-auto overflow-visible pointer-events-none z-[2] max-[900px]:w-[clamp(320px,52vw,580px)] max-[900px]:-right-[45%] max-[600px]:w-[clamp(240px,58vw,400px)] max-[600px]:-right-[30%]"
+              className="absolute -right-[75%] -top-[40%] w-[clamp(460px,62vw,960px)] h-auto overflow-visible pointer-events-none z-[2] max-[900px]:w-[clamp(320px,52vw,580px)] max-[900px]:-right-[45%] max-[768px]:left-[1rem] max-[768px]:right-auto max-[768px]:top-[78%] max-[768px]:-bottom-auto max-[768px]:w-[min(68vw,340px)] max-[600px]:w-[min(74vw,290px)]"
               viewBox="0 0 780 260"
               preserveAspectRatio="xMidYMid meet"
               aria-hidden="true"

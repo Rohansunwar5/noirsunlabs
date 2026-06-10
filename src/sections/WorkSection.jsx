@@ -104,6 +104,38 @@ export default function WorkSection() {
 
     const setup = () => {
       ctx = gsap.context(() => {
+        /*
+         * Mobile (≤768px): horizontal pinned scroll doesn't work on touch /
+         * narrow screens, so panels are CSS-restacked into a vertical column
+         * (see index.css). Here we just clear any inline height/transform the
+         * desktop path may have set, and reveal each panel with a simple fade.
+         */
+        const isMobile = window.matchMedia('(max-width: 768px)').matches
+
+        if (isMobile) {
+          section.style.height = 'auto'
+          gsap.set(track, { x: 0, width: '100%' })
+
+          const label = section.querySelector('.wrk__label')
+          const badge = section.querySelector('.wrk__badge')
+          gsap.set([label, badge], { y: -16, opacity: 0 })
+          gsap.to([label, badge], {
+            y: 0, opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.1,
+            scrollTrigger: { trigger: section, start: 'top 85%', once: true },
+          })
+
+          track.querySelectorAll('.wrk__panel').forEach((panel) => {
+            const content = panel.querySelector('.wrk__content')
+            const visual  = panel.querySelector('.wrk__visual')
+            gsap.set([content, visual], { y: 40, opacity: 0 })
+            gsap.to([visual, content], {
+              y: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.1,
+              scrollTrigger: { trigger: panel, start: 'top 82%', once: true },
+            })
+          })
+          return
+        }
+
         // Set section height to give correct scroll distance
         const updateHeight = () => {
           section.style.height = `calc(${(PROJECTS.length - 1) * 100}vw + 100vh)`
@@ -168,10 +200,10 @@ export default function WorkSection() {
       className="relative bg-[#000]"
       aria-label="Selected Work"
     >
-      <div className="sticky top-0 h-screen overflow-hidden">
+      <div className="sticky top-0 h-screen overflow-hidden max-[768px]:static max-[768px]:h-auto max-[768px]:overflow-visible">
 
         {/* ── Fixed header ─────────────────────────── */}
-        <div className="wrk__label absolute top-[3.2rem] left-[5vw] z-10">
+        <div className="wrk__label absolute top-[3.2rem] left-[5vw] z-10 max-[768px]:py-[3rem]">
           <span className="font-['Inter'] text-[1.2rem] font-bold tracking-[0.14em] uppercase text-white/35">
             Selected Work
           </span>
@@ -188,19 +220,19 @@ export default function WorkSection() {
         {/* ── Horizontal track ─────────────────────── */}
         <div
           ref={trackRef}
-          className="flex h-full will-change-transform"
+          className="flex h-full will-change-transform max-[768px]:flex-col max-[768px]:!w-full max-[768px]:h-auto max-[768px]:pt-[7rem]"
           style={{ width: `${PROJECTS.length * 100}vw` }}
         >
           {PROJECTS.map((p) => (
             <div
               key={p.num}
-              className="wrk__panel relative flex-shrink-0 w-screen h-full bg-[#080808] flex items-center px-[5vw]"
+              className="wrk__panel relative flex-shrink-0 w-screen h-full bg-[#080808] flex items-center px-[5vw] max-[768px]:w-full max-[768px]:h-auto max-[768px]:flex-col max-[768px]:items-stretch max-[768px]:py-[5rem] max-[768px]:gap-[3rem] max-[768px]:border-b max-[768px]:border-white/[0.06]"
             >
               {/* Subtle bg glow */}
               <div className="absolute inset-0 pointer-events-none" style={{ background: p.bg }} />
 
               {/* ── Content left ───────────────────── */}
-              <div className="wrk__content relative z-[2] flex flex-col gap-[2.4rem] max-w-[54rem]">
+              <div className="wrk__content relative z-[2] flex flex-col gap-[2.4rem] max-w-[54rem] max-[768px]:max-w-full max-[768px]:gap-[1.8rem]">
                 <div className="flex items-center gap-[1.8rem] flex-wrap">
                   <span className="font-['Inter'] text-[1.2rem] font-bold tracking-[0.14em] uppercase text-white/30">
                     {p.num}
@@ -249,7 +281,7 @@ export default function WorkSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open ${p.title.replace('\n', ' ')} live site`}
-                className="wrk__visual group absolute right-[5vw] top-1/2 -translate-y-1/2 w-[38vw] h-[62vh] rounded-sm overflow-hidden block max-[900px]:opacity-[0.18] max-[900px]:w-[90vw] max-[900px]:right-[-25vw] max-[900px]:pointer-events-none"
+                className="wrk__visual group absolute right-[5vw] top-1/2 -translate-y-1/2 w-[38vw] h-[62vh] rounded-sm overflow-hidden block max-[900px]:w-[42vw] max-[900px]:opacity-[0.6] max-[768px]:static max-[768px]:!opacity-100 max-[768px]:translate-y-0 max-[768px]:w-full max-[768px]:h-[52vw] max-[768px]:order-[-1] max-[768px]:pointer-events-auto"
                 style={{ border: `1px solid ${p.accent}30`, cursor: 'none' }}
               >
                 {/* Grid pattern backdrop (shows while image loads) */}
@@ -296,14 +328,14 @@ export default function WorkSection() {
         </div>
 
         {/* ── Progress dots ─────────────────────────── */}
-        <div className="absolute bottom-[3.2rem] left-[5vw] flex items-center gap-[0.8rem]">
+        <div className="absolute bottom-[3.2rem] left-[5vw] flex items-center gap-[0.8rem] max-[768px]:hidden">
           {PROJECTS.map((_, i) => (
             <div key={i} className="w-[2rem] h-[2px] bg-white/20 rounded-full" />
           ))}
         </div>
 
         {/* ── Scroll hint ───────────────────────────── */}
-        <div className="absolute bottom-[2.8rem] right-[5vw] flex items-center gap-[1rem]">
+        <div className="absolute bottom-[2.8rem] right-[5vw] flex items-center gap-[1rem] max-[768px]:hidden">
           <span className="font-['Inter'] text-[1.1rem] font-bold tracking-[0.14em] uppercase text-white/20">
             Scroll
           </span>
