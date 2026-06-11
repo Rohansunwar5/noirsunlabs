@@ -173,10 +173,10 @@ export default function ReferralsSection() {
           ref={badgeRef}
           className="absolute top-[3.2rem] right-[5vw] flex items-center bg-[#E8341A] rounded-md overflow-hidden z-[5] max-[768px]:top-[9rem]"
         >
-          <span className="font-['Inter'] text-[1.4rem] font-bold tracking-[0.12em] uppercase text-white whitespace-nowrap py-[1.8rem] pr-[2.8rem] pl-[3.2rem] max-[900px]:hidden">
+          <span className="font-['Inter'] text-[1.4rem] font-bold tracking-[0.12em] uppercase text-white whitespace-nowrap py-[1.8rem] pr-[2.8rem] pl-[3.2rem] max-[900px]:whitespace-normal max-[900px]:text-[1rem] max-[900px]:tracking-[0.1em] max-[900px]:py-[1rem] max-[900px]:px-[1.4rem] max-[900px]:max-w-[20rem] max-[900px]:leading-[1.3]">
             The Second Thing You Should Know About Us
           </span>
-          <span className="font-['Inter'] text-[2.6rem] font-extrabold text-white border-l border-white/35 py-[1.4rem] px-[2.8rem] tracking-[0.04em]">
+          <span className="font-['Inter'] text-[2.6rem] font-extrabold text-white border-l border-white/35 py-[1.4rem] px-[2.8rem] tracking-[0.04em] max-[900px]:text-[2rem] max-[900px]:py-[1.1rem] max-[900px]:px-[1.8rem]">
             02
           </span>
         </div>

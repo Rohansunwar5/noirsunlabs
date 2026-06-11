@@ -18,7 +18,7 @@ const PROJECTS = [
     title: 'Daadis',
     category: 'Food & Snacks / Brand',
     year: '2024',
-    desc: 'A warm, nostalgic identity and site for a homemade-snacks label — playful type, appetite-driven imagery and a shop built to convert.',
+    desc: 'A warm, nostalgic identity and site for a homemade-snacks label. Playful type and appetite-driven imagery sit alongside a shop built to convert.',
     url: 'https://www.daadis.in/',
     image: imgDaadis,
     accent: '#f0eeea',
@@ -29,7 +29,7 @@ const PROJECTS = [
     title: 'Shalicon\nInfra',
     category: 'Real Estate / Infrastructure',
     year: '2023',
-    desc: 'A solid, confidence-building site for an infrastructure firm — project showcases, capability highlights and a structured enquiry flow.',
+    desc: 'A solid, confidence-building site for an infrastructure firm. Project showcases and capability highlights lead into a structured enquiry flow.',
     url: 'https://shaliconinfra.com/',
     image: imgShalicon,
     accent: '#f0eeea',
@@ -38,9 +38,9 @@ const PROJECTS = [
   {
     num: '03',
     title: 'Urbanvana',
-    category: 'Lifestyle / E-Commerce',
+    category: 'AgriTech / E-Commerce',
     year: '2024',
-    desc: 'A modern lifestyle marketplace with a refined browsing experience — bold collections, fluid grids and a considered path to purchase.',
+    desc: 'An e-commerce platform for aeroponic home-grow towers. Clean product storytelling and fluid grids guide visitors along a considered path to purchase.',
     url: 'https://www.urbanvana.com/',
     image: imgUrbanvana,
     accent: '#E8341A',
@@ -51,7 +51,7 @@ const PROJECTS = [
     title: 'Synergy\nChemicals',
     category: 'Industrial / Corporate',
     year: '2023',
-    desc: 'A precise, authoritative corporate presence for a chemicals manufacturer — structured product catalogue and a credibility-first layout.',
+    desc: 'A precise, authoritative corporate presence for a chemicals manufacturer. A structured product catalogue sits within a credibility-first layout.',
     url: 'https://synergychemicals.in/',
     image: imgSynergy,
     accent: '#6EE7B7',
@@ -62,7 +62,7 @@ const PROJECTS = [
     title: 'Nomad Lane',
     category: 'Travel / Product',
     year: '2024',
-    desc: 'A sleek product narrative for travel goods — cinematic scroll, crisp detailing and a story that moves the traveller from glance to buy.',
+    desc: 'A sleek product narrative for travel goods. Cinematic scroll and crisp detailing tell a story that moves the traveller from glance to purchase.',
     url: 'https://nomad-lane.vercel.app/',
     image: imgNomadLane,
     accent: '#7DD3FC',
@@ -73,7 +73,7 @@ const PROJECTS = [
     title: 'Kultivated\nKarats',
     category: 'Jewellery / Luxury',
     year: '2024',
-    desc: 'A luxe, jewel-toned experience for a fine-jewellery house — gallery-grade product framing and an unhurried, premium browsing rhythm.',
+    desc: 'A luxe, jewel-toned experience for a fine-jewellery house. Gallery-grade product framing sets an unhurried, premium browsing rhythm.',
     url: 'https://kultivatedkarats.com/',
     image: imgKultivated,
     accent: '#E8341A',
@@ -82,9 +82,9 @@ const PROJECTS = [
   {
     num: '07',
     title: 'Ksheerabdhi',
-    category: 'Dairy / E-Commerce',
+    category: 'Finance / Corporate',
     year: '2024',
-    desc: 'A clean, trust-first storefront for a premium dairy brand — editorial product pages and a friction-free checkout that lets the produce speak.',
+    desc: 'A clean, trust-first website for a financial firm. Clear service pages and a credibility-led layout make a considered industry feel approachable.',
     url: 'https://www.ksheerabdhi.in/',
     image: imgKsheerabdhi,
     accent: '#E8341A',
@@ -209,11 +209,11 @@ export default function WorkSection() {
           </span>
         </div>
         <div className="wrk__badge absolute top-[3.2rem] right-[5vw] z-10 flex items-center bg-[#E8341A] rounded-md overflow-hidden">
-          <span className="font-['Inter'] text-[1.4rem] font-bold tracking-[0.12em] uppercase text-white whitespace-nowrap py-[1.8rem] pr-[2.8rem] pl-[3.2rem] max-[900px]:hidden">
+          <span className="font-['Inter'] text-[1.4rem] font-bold tracking-[0.12em] uppercase text-white whitespace-nowrap py-[1.8rem] pr-[2.8rem] pl-[3.2rem] max-[900px]:text-[1.1rem] max-[900px]:py-[1.2rem] max-[900px]:px-[1.6rem]">
             Our Recent Projects
           </span>
-          <span className="font-['Inter'] text-[2.6rem] font-extrabold text-white border-l border-white/35 py-[1.4rem] px-[2.8rem] tracking-[0.04em]">
-            06
+          <span className="font-['Inter'] text-[2.6rem] font-extrabold text-white border-l border-white/35 py-[1.4rem] px-[2.8rem] tracking-[0.04em] max-[900px]:text-[2rem] max-[900px]:py-[1.1rem] max-[900px]:px-[1.8rem]">
+            04
           </span>
         </div>
 
@@ -305,7 +305,7 @@ export default function WorkSection() {
                 {/* The screenshot */}
                 <img
                   src={p.image}
-                  alt={`${p.title.replace('\n', ' ')} — website screenshot`}
+                  alt={`${p.title.replace('\n', ' ')} website screenshot`}
                   loading="lazy"
                   draggable="false"
                   className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[900ms] ease-out group-hover:scale-[1.04]"

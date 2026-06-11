@@ -84,7 +84,7 @@ export default function ServicesSection() {
       aria-label="Services"
     >
       {/* ── Header ─────────────────────────────────── */}
-      <div className="flex items-end justify-between mb-[5.5rem]">
+      <div className="flex items-end justify-between mb-[5.5rem] max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-[2.4rem]">
         <div>
           <span className="srv__label block font-['Inter'] text-[1.2rem] font-bold tracking-[0.14em] uppercase text-white/35 mb-[2rem]">
             What We Do
@@ -93,11 +93,11 @@ export default function ServicesSection() {
             Services
           </h2>
         </div>
-        <div className="srv__badge flex items-center bg-[#E8341A] rounded-md overflow-hidden max-[600px]:hidden">
-          <span className="font-['Inter'] text-[1.4rem] font-bold tracking-[0.12em] uppercase text-white whitespace-nowrap py-[1.8rem] pr-[2.8rem] pl-[3.2rem] max-[900px]:hidden">
+        <div className="srv__badge flex items-center bg-[#E8341A] rounded-md overflow-hidden">
+          <span className="font-['Inter'] text-[1.4rem] font-bold tracking-[0.12em] uppercase text-white whitespace-nowrap py-[1.8rem] pr-[2.8rem] pl-[3.2rem] max-[900px]:text-[1.1rem] max-[900px]:py-[1.2rem] max-[900px]:px-[1.6rem]">
             Our Core Offerings
           </span>
-          <span className="font-['Inter'] text-[2.6rem] font-extrabold text-white border-l border-white/35 py-[1.4rem] px-[2.8rem] tracking-[0.04em]">
+          <span className="font-['Inter'] text-[2.6rem] font-extrabold text-white border-l border-white/35 py-[1.4rem] px-[2.8rem] tracking-[0.04em] max-[900px]:text-[2rem] max-[900px]:py-[1.1rem] max-[900px]:px-[1.8rem]">
             03
           </span>
         </div>

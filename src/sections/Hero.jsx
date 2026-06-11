@@ -126,7 +126,7 @@ export default function Hero({ menuOpen, setMenuOpen, cursorRingRef, cursorDotRe
       {/* ── NAV ───────────────────────────────────────────────────────── */}
       <nav className="site-nav nav-entry" aria-label="Site navigation">
         <a href="/" className="nav-logo" style={{ cursor: 'none' }}>
-          NOIRSUN.
+          NOIRSUN<span style={{ color: '#E8341A' }}>.</span>
         </a>
 
         <div className="marquee-wrapper" aria-hidden="true">
@@ -164,7 +164,7 @@ export default function Hero({ menuOpen, setMenuOpen, cursorRingRef, cursorDotRe
       <div className="heading-zone hero-entry">
         <div ref={headingWrapRef} className="heading-wrap">
           <h1 ref={headingRef} className="hero-display">
-            THIS IS NOIR.
+            THIS IS NOIR<span style={{ color: '#E8341A' }}>.</span>
           </h1>
         </div>
       </div>
